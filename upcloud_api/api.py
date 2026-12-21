@@ -46,7 +46,15 @@ class API:
         )
 
         if res.text:
-            res_json = res.json()
+            try:
+                res_json = res.json()
+            except ValueError:
+                # Errors from a proxy or gateway, such as 502 or 503, have no JSON body.
+                if res.status_code >= 400:
+                    raise UpCloudAPIError(
+                        error_code=res.status_code, error_message=res.reason
+                    ) from None
+                raise
         else:
             res_json = {}
 
@@ -87,6 +95,12 @@ class API:
         Middleware that raises an exception when HTTP statuscode is an error code.
         """
         if res.status_code >= 400:
+            if not isinstance(res_json, dict):
+                raise UpCloudAPIError(
+                    error_code=res.status_code,
+                    error_message=f'Details: {json.dumps(res_json)}',
+                )
+
             if res_json.get('type'):
                 raise UpCloudAPIError(
                     error_code=res_json.get('title'),

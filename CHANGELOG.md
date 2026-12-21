@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python versions supported: 3.10, 3.11, 3.12, 3.13, PyPy3. Dropped support for 3.9.
 - Migrated packaging, dependency management, tests, formatting, and builds to uv.
 
+### Fixed
+
+- Error responses with a non-JSON body, such as a 502 or 503 from a gateway, now raise `UpCloudAPIError` instead of `requests.exceptions.JSONDecodeError`.
+
 ## [2.9.0] - 2025-09-25
 
 ### Removed
